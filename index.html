@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#040b1c">
+<title>Merry Christmas — Guess Your Mind</title>
+<style>
+:root{--gold:#ffd45c;--ice:#b7d9f7;--glass:rgba(8,19,42,.8);--glass2:rgba(5,13,30,.92)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidden;position:fixed;inset:0;overscroll-behavior:none;touch-action:manipulation;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;color:#eef6ff;background:#040b1c}
+#snowC,#confC{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#snowC{z-index:2}#confC{z-index:40}
+.aurora{position:fixed;inset:-10% -10% auto;height:44vh;z-index:0;pointer-events:none;background:radial-gradient(ellipse 40% 50% at 22% 45%,rgba(50,180,145,.11),transparent 72%),radial-gradient(ellipse 46% 45% at 75% 35%,rgba(90,145,235,.12),transparent 72%);animation:aur 12s ease-in-out infinite alternate}
+@keyframes aur{from{transform:translateX(-2%)}to{transform:translateX(2%) translateY(2%)}}
+.scene{position:fixed;inset:0;z-index:0;pointer-events:none;transition:transform .8s cubic-bezier(.22,1,.36,1),filter .6s ease}
+.scene.zoom{transform:scale(1.07);filter:brightness(.74)}
+.scene svg{width:100%;height:100%;object-fit:cover}
+.garland{position:fixed;top:0;left:0;right:0;height:20px;z-index:4;pointer-events:none;display:flex;justify-content:space-around;border-top:2px solid #0b2d1b}
+.bulb{width:7px;height:10px;border-radius:50%;margin-top:2px;animation:tw 1.8s infinite alternate}
+.b0{background:#e84252;box-shadow:0 0 8px #e84252}.b1{background:#f0c651;box-shadow:0 0 8px #f0c651;animation-delay:.45s}
+.b2{background:#2bc97a;box-shadow:0 0 8px #2bc97a;animation-delay:.9s}.b3{background:#48b0f0;box-shadow:0 0 8px #48b0f0;animation-delay:1.35s}
+@keyframes tw{from{opacity:.4;transform:scale(.88)}to{opacity:.92;transform:scale(1.08)}}
+.tl{animation:tw 1.6s infinite alternate}.tl.d2{animation-delay:.5s}.tl.d3{animation-delay:1s}
+
+/* Tiny single top-right language switcher (all old top buttons removed) */
+.tiny-lang{position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;z-index:30;height:32px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,212,92,.5);background:rgba(5,13,30,.82);color:#ffe9a6;font-size:10.5px;font-weight:800;letter-spacing:.04em;cursor:pointer;backdrop-filter:blur(8px);display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.tiny-lang:active{transform:scale(.93)}
+
+/* Fixed single-page container — NEVER scrolls or slides */
+.app{position:relative;z-index:10;width:100%;max-width:600px;height:100dvh;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) 12px max(46px,env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:hidden}
+.screen{flex:1;width:100%;min-height:0;display:none;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;animation:in .35s ease}
+.screen.active{display:flex}
+@keyframes in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+
+/* Subtle bottom footer (keeps Home, Stats, Audio Settings working without top clutter) */
+.foot{position:fixed;left:0;right:0;bottom:max(4px,env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 12px;pointer-events:none}
+.fbtn{pointer-events:auto;background:rgba(5,13,30,.72);border:1px solid rgba(183,217,247,.2);color:#b7d9f7;font-size:11.5px;font-weight:700;padding:8px 12px;min-height:34px;border-radius:99px;cursor:pointer;backdrop-filter:blur(6px);display:inline-flex;align-items:center;gap:5px;line-height:1}
+.fbtn:active{transform:scale(.94)}
+.hidden{display:none!important}
+
+/* Typography */
+.xmas-title{font-family:Georgia,serif;font-size:clamp(1.75rem,7.6vw,2.75rem);font-weight:900;text-align:center;margin:8px 0 2px;letter-spacing:.04em;line-height:1.08;background:linear-gradient(#fff5cc,#f5c84c 52%,#d18a1a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 12px rgba(245,190,45,.32))}
+.xmas-title.sm{font-size:clamp(1.2rem,5vw,1.65rem);margin:2px 0}
+.sub{text-align:center;color:var(--ice);font-size:clamp(.82rem,3.4vw,.96rem);margin:2px 0;text-shadow:0 2px 8px rgba(0,0,0,.75);line-height:1.3}
+
+/* Screen 1: Merry Christmas Hero */
+.hero-btn{background:radial-gradient(circle at 50% 42%,rgba(255,212,92,.14),rgba(7,18,40,.65) 70%);border:2px solid rgba(255,212,92,.58);border-radius:28px;padding:10px 18px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 16px 40px rgba(0,0,0,.55),0 0 26px rgba(255,212,92,.22);animation:hfloat 2.6s ease-in-out infinite;transition:transform .15s}
+.hero-btn:active{transform:scale(.95)}
+@keyframes hfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hero-tap{padding:5px 14px;border-radius:99px;background:linear-gradient(#d93040,#961320);border:1.5px solid #ffd45c;color:#fff8e1;font-size:12px;font-weight:800;letter-spacing:.06em;box-shadow:0 4px 12px rgba(217,48,64,.45)}
+
+/* Screen 2: Mind Reader Intro */
+.play{min-width:210px;min-height:54px;padding:12px 36px;border-radius:99px;border:2px solid #ffe28a;background:linear-gradient(#e03444,#b01826 68%,#820e18);color:#fffdf5;font-family:Georgia,serif;font-size:1.3rem;font-weight:900;letter-spacing:.1em;cursor:pointer;box-shadow:0 10px 26px rgba(224,45,60,.45),0 0 22px rgba(255,212,92,.32);animation:br 2.2s infinite}
+@keyframes br{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:99px;font-size:11px;font-weight:800;color:#ffeeb3;background:rgba(6,16,38,.78);border:1px solid rgba(255,212,92,.38)}
+
+/* Screen 3: Active Guessing Game (fits 100% inside 1 phone screen) */
+.sm-wrap{display:flex;flex-direction:column;align-items:center;flex:0 0 auto}
+.sm{display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+.mood{margin-top:-4px;padding:2px 10px;border-radius:99px;font-size:10.5px;font-weight:700;color:var(--ice);background:rgba(5,14,32,.85);border:1px solid rgba(183,217,247,.2)}
+.card{width:100%;padding:12px 13px;border-radius:20px;background:var(--glass);border:1.5px solid rgba(255,212,92,.4);backdrop-filter:blur(12px);box-shadow:0 16px 40px rgba(0,0,0,.55)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px}
+.qc{font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.06em}
+.qh{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(183,217,247,.12);color:var(--ice)}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:6px}
+.fill{height:100%;width:4%;background:linear-gradient(90deg,#e03c4c,#f5c84c,#2ec97d);transition:width .3s}
+.crow{display:flex;justify-content:space-between;font-size:11px;color:#adcbf0;min-height:15px;margin-bottom:6px}
+.qbox{min-height:66px;max-height:92px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 10px;margin-bottom:9px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.qtxt{font-size:clamp(.98rem,4.1vw,1.2rem);font-weight:800;margin:0;line-height:1.28}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.agrid .full{grid-column:1/-1}
+.btn{min-height:44px;padding:8px 12px;border-radius:13px;border:1px solid rgba(255,212,92,.36);color:#fff;font-size:clamp(.82rem,3.4vw,.92rem);font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.3);transition:transform .12s}
+.btn:active:not(:disabled){transform:scale(.96)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.g{background:linear-gradient(#1f995d,#11633a)}.r{background:linear-gradient(#d93442,#91121e)}
+.y{background:linear-gradient(#e6ae2c,#b3760c);color:#170f02}.b{background:linear-gradient(#2471bf,#124078)}
+.t{background:linear-gradient(#188c84,#0d544f)}.s{background:linear-gradient(#324669,#1c2a44)}
+.ctrl{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+.mbtn{min-height:34px;padding:4px 12px;border-radius:10px;border:1px solid rgba(183,217,247,.2);background:rgba(255,255,255,.06);color:#b7d9f7;font-size:11.5px;font-weight:700;cursor:pointer}
+.mbtn:disabled{opacity:.38;cursor:not-allowed}
+
+/* Reveal / Victory / Uncertain / Defeat (all compact fixed single page) */
+.rwrap{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+.ccard{width:100%;padding:14px 14px;border-radius:20px;text-align:center;background:linear-gradient(160deg,rgba(12,30,66,.92),rgba(6,16,38,.94));border:1.5px solid var(--gold);box-shadow:0 16px 40px rgba(0,0,0,.55)}
+.ering{width:76px;height:76px;margin:0 auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;background:radial-gradient(circle,rgba(255,212,92,.28),rgba(10,28,64,.95));border:2px solid var(--gold)}
+.cname{font-family:Georgia,serif;font-size:clamp(1.2rem,4.8vw,1.55rem);font-weight:900;margin:2px 0 6px;color:#fff5cc}
+.badges{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.stack{width:100%;display:flex;flex-direction:column;gap:8px}
+.row2{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fld{text-align:left;margin-bottom:8px}.fld label{display:block;font-size:11.5px;font-weight:700;color:var(--gold);margin-bottom:4px}
+.fld input,.fld select{width:100%;min-height:42px;padding:8px 12px;border-radius:11px;border:1px solid rgba(183,217,247,.25);background:rgba(4,11,28,.92);color:#fff;font-size:.95rem;user-select:text}
+.okbar{padding:7px 10px;border-radius:10px;background:rgba(31,153,93,.25);border:1px solid #4ee89b;color:#c2ffde;font-size:12px;font-weight:700;margin-bottom:8px}
+
+/* Settings / Menu Modal (houses removed top controls so they all keep working!) */
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,16,.78);backdrop-filter:blur(6px)}
+.modal.open{display:flex}
+.mcard{width:100%;max-width:360px;padding:18px;border-radius:20px;background:linear-gradient(#0d1f45,#061129);border:1.5px solid var(--gold)}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
+.sw{position:relative;width:48px;height:26px;display:inline-block;cursor:pointer}
+.sw input{opacity:0;width:0;height:0}
+.sl{position:absolute;inset:0;border-radius:99px;background:rgba(255,255,255,.22);transition:.2s}
+.sl::before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+.sl{background:#1f995d}.sw input:checked+.sl::before{transform:translateX(22px)}
+
+/* Adsterra banner slot (hidden until you paste a banner code) */
+.adslot{position:fixed;left:0;right:0;bottom:calc(max(4px,env(safe-area-inset-bottom)) + 42px);z-index:24;display:none;justify-content:center;pointer-events:none}
+.adslot iframe{pointer-events:auto;border:0;overflow:hidden;background:transparent}
+body.ads .adslot{display:flex}
+#adInner iframe{display:block}
+body.ads .app{padding-bottom:calc(max(4px,env(safe-area-inset-bottom)) + 42px + var(--adh,50px) + 10px)}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:38px}
+.nativewrap{position:fixed;left:50%;transform:translateX(-50%);width:min(94vw,560px);max-height:112px;overflow:hidden;bottom:calc(max(4px,env(safe-area-inset-bottom)) + 42px + var(--adh,0px) + 6px);z-index:23;visibility:hidden;pointer-events:none;border-radius:12px;background:rgba(5,13,30,.82);border:1px solid rgba(183,217,247,.2)}
+.nativewrap .adtag{position:absolute;top:2px;right:6px;font-size:9px;color:#8fb0d6;z-index:1}
+body.nat .nativewrap{visibility:visible;pointer-events:auto}
+body.nat .app{padding-bottom:calc(max(4px,env(safe-area-inset-bottom)) + 42px + var(--adh,0px) + 124px)}
+body.nat #smVic{width:70px!important;height:70px!important}
+body.nat .ering{width:52px;height:52px;font-size:28px;margin-bottom:4px}
+@media (max-height:700px){body.nat #vTit{display:none}body.nat #vStats{margin-top:2px}}
+@media (max-height:720px){body.ads #smGame{width:92px!important;height:92px!important}body.ads .qbox{min-height:54px}}
+</style>
+</head>
+<body>
+<div class="aurora"></div>
+<div class="scene" id="sceneBg" aria-hidden="true">
+<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice">
+<defs>
+<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#030816"/><stop offset="50%" stop-color="#091a3a"/><stop offset="100%" stop-color="#173361"/></linearGradient>
+<radialGradient id="mn"><stop offset="0%" stop-color="#fff4cc" stop-opacity=".85"/><stop offset="55%" stop-color="#f5c969" stop-opacity=".28"/><stop offset="100%" stop-color="#f5c969" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="800" fill="url(#sk)"/>
+<circle cx="950" cy="150" r="130" fill="url(#mn)"/><circle cx="950" cy="150" r="38" fill="#f7ecc0" opacity=".88"/>
+<g fill="#fff8d6" opacity=".7"><circle cx="110" cy="110" r="1.8"/><circle cx="240" cy="75" r="1.4"/><circle cx="400" cy="130" r="1.9"/><circle cx="570" cy="85" r="1.5"/><circle cx="740" cy="120" r="1.7"/><circle cx="1090" cy="95" r="1.8"/></g>
+<path d="M0 550 180 410 380 510 580 380 790 520 990 410 1200 530V800H0Z" fill="#0d2042"/>
+<path d="M0 620Q300 570 620 620T1200 600V800H0Z" fill="#b7d0ec" opacity=".9"/>
+<g transform="translate(80,448)">
+<rect x="30" y="75" width="185" height="118" rx="4" fill="#593326"/>
+<rect x="160" y="10" width="26" height="58" fill="#47271d"/>
+<polygon points="10,82 122,10 236,82" fill="#211412"/>
+<path d="M10,82Q66,42 122,10Q178,42 236,82Q182,94 122,84Q62,94 10,82Z" fill="#d7e8fb"/>
+<rect x="52" y="112" width="42" height="38" rx="4" fill="#e6b850" stroke="#3b2017" stroke-width="4"/>
+<rect x="150" y="112" width="42" height="38" rx="4" fill="#e6b850" stroke="#3b2017" stroke-width="4"/>
+<rect x="106" y="128" width="34" height="65" rx="4" fill="#8f1c26" stroke="#3b2017" stroke-width="3"/>
+</g>
+<g transform="translate(930,375)">
+<rect x="78" y="218" width="24" height="40" fill="#47281a"/>
+<polygon points="90,18 16,108 164,108" fill="#0d4d2e"/><polygon points="90,62 8,162 172,162" fill="#0b4227"/><polygon points="90,110 0,222 180,222" fill="#083620"/>
+<polygon points="90,0 95,12 108,12 98,20 102,33 90,25 78,33 82,20 72,12 85,12" fill="#f5c84c"/>
+<circle class="tl" cx="68" cy="84" r="5.5" fill="#e84252"/><circle class="tl d2" cx="112" cy="94" r="5.5" fill="#f5c84c"/>
+<circle class="tl d3" cx="56" cy="142" r="6" fill="#48b0f0"/><circle class="tl" cx="130" cy="148" r="6" fill="#e84252"/>
+<circle class="tl d2" cx="44" cy="196" r="6.5" fill="#f5c84c"/><circle class="tl d3" cx="122" cy="200" r="6.5" fill="#2bc97a"/>
+<rect x="36" y="236" width="28" height="26" fill="#c72836"/><rect x="48" y="236" width="4" height="26" fill="#f5c84c"/>
+<rect x="112" y="240" width="26" height="22" fill="#d9a52e"/><rect x="123" y="240" width="4" height="22" fill="#9c1622"/>
+</g>
+</svg>
+</div>
+<div class="garland" id="garland"></div>
+<canvas id="snowC"></canvas><canvas id="confC"></canvas>
+
+<!-- Only ONE tiny language toggle at top-right corner -->
+<button class="tiny-lang" id="langBtn" type="button" aria-label="Switch language">हिंदी</button>
+
+<main class="app">
+<!-- PAGE 1: MERRY CHRISTMAS + CLICKABLE HERO -->
+<section class="screen active" id="sXmas">
+<div style="text-align:center;margin-top:12px">
+<h1 class="xmas-title" id="xTitle">MERRY CHRISTMAS</h1>
+<p class="sub" id="xSub">A Magical Holiday Mind Reader</p>
+</div>
+<button class="hero-btn" id="heroBtn" type="button" aria-label="Open Mind Reader">
+<canvas class="sm" id="smHero" width="220" height="220" style="width:min(54vw,200px);height:min(54vw,200px)"></canvas>
+<span class="hero-tap" id="heroTap">✨ TAP HERO ✨</span>
+</button>
+<p class="sub" id="xFoot" style="font-size:12px;opacity:.85;margin-bottom:6px">Tap the Christmas Hero to enter</p>
+</section>
+
+<!-- PAGE 2: MIND READER INTRO -> CLICK TO PLAY -->
+<section class="screen" id="sMind">
+<div style="text-align:center;margin-top:10px">
+<h1 class="xmas-title" id="mTitle">GUESS YOUR MIND</h1>
+<p class="sub" id="mSub">Think of Anyone. Let Me Guess!</p>
+<span class="pill" id="rBadge" style="margin-top:6px">180 CHARACTERS READY</span>
+</div>
+<canvas class="sm" id="smMind" width="240" height="240" style="width:min(56vw,210px);height:min(56vw,210px)"></canvas>
+<div style="margin-bottom:10px"><button class="play" id="playBtn" type="button">PLAY</button></div>
+</section>
+
+<!-- PAGE 3: MAIN GUESSING GAME (NO SCROLL) -->
+<section class="screen" id="sGame">
+<div style="text-align:center;flex:0 0 auto">
+<h1 class="xmas-title sm">GUESS YOUR MIND</h1>
+<p class="sub" id="gSub" style="font-size:11.5px;margin:0"></p>
+</div>
+<div class="sm-wrap">
+<canvas class="sm" id="smGame" width="200" height="200" style="width:min(36vw,142px);height:min(36vw,142px)"></canvas>
+<div class="mood" id="moodLbl">Ready</div>
+</div>
+<div class="card">
+<div class="meta"><span class="qc" id="qCnt"></span><span class="qh" id="qHint"></span></div>
+<div class="bar"><div class="fill" id="pFill"></div></div>
+<div class="crow"><span id="thk"></span><strong id="cPill" style="color:#ffe48a"></strong></div>
+<div class="qbox"><p class="qtxt" id="qTxt"></p></div>
+<div class="agrid">
+<button class="btn g" data-a="YES" id="aY" type="button"></button>
+<button class="btn r" data-a="NO" id="aN" type="button"></button>
+<button class="btn t" data-a="PROBABLY" id="aP" type="button"></button>
+<button class="btn s" data-a="PROBABLY_NOT" id="aPN" type="button"></button>
+<button class="btn y full" data-a="DONT_KNOW" id="aDK" type="button"></button>
+</div>
+<div class="ctrl">
+<button class="mbtn" id="backBtn" type="button"></button>
+<button class="mbtn" id="rstBtn" type="button"></button>
+</div>
+</div>
+</section>
+
+<!-- PAGE 4: REVEAL -->
+<section class="screen" id="sReveal">
+<div class="rwrap">
+<span class="pill" id="rvHead"></span>
+<canvas class="sm" id="smReveal" width="160" height="160" style="width:118px;height:118px"></canvas>
+<div class="ccard">
+<div class="ering" id="rvEmo"></div>
+<h2 class="cname" id="rvName"></h2>
+<div class="badges"><span class="pill" id="rvCat"></span><span class="pill hidden" id="rvLrn"></span><span class="pill" id="rvConf"></span></div>
+<p class="sub" id="rvTag"></p>
+</div>
+<p class="sub" id="rvQ" style="margin:0"></p>
+<div class="stack"><button class="btn g" id="cfYes" type="button"></button><button class="btn r" id="cfNo" type="button"></button></div>
+</div>
+</section>
+
+<!-- PAGE 5: VICTORY -->
+<section class="screen" id="sVictory">
+<div class="rwrap">
+<span class="pill" id="vTit"></span>
+<h2 class="xmas-title sm" id="vHead"></h2>
+<canvas class="sm" id="smVic" width="160" height="160" style="width:118px;height:118px"></canvas>
+<div class="ccard">
+<div class="ering" id="vEmo"></div>
+<h2 class="cname" id="vName"></h2>
+<div class="badges"><span class="pill" id="vCat"></span></div>
+<p class="sub" id="vTag"></p>
+<p class="sub" id="vStats" style="margin-top:8px;color:#ffe48a;font-weight:700"></p>
+</div>
+<div class="row2"><button class="btn g" id="vPlay" type="button"></button><button class="btn b" id="vHome" type="button"></button></div>
+<a class="btn y" id="vGift" href="https://budgetezy.org/4/618fda560f045eec2c38b1ed785b23c6" target="_blank" rel="noopener noreferrer"></a>
+</div>
+</section>
+
+<!-- PAGE 6: UNCERTAIN -->
+<section class="screen" id="sUncertain">
+<div class="rwrap">
+<canvas class="sm" id="smUnc" width="170" height="170" style="width:138px;height:138px"></canvas>
+<div class="card" style="text-align:center"><h2 class="cname" id="uTit"></h2><p class="sub" id="uSub"></p></div>
+<div class="stack">
+<button class="btn y" id="askMore" type="button"></button>
+<button class="btn b" id="teachBtn" type="button"></button>
+<button class="btn s" id="uHome" type="button"></button>
+</div>
+</div>
+</section>
+
+<!-- PAGE 7: DEFEAT / TEACH -->
+<section class="screen" id="sDefeat">
+<div class="rwrap">
+<canvas class="sm" id="smDef" width="150" height="150" style="width:105px;height:105px"></canvas>
+<div class="card" style="text-align:center">
+<h2 class="cname" id="dTit" style="font-size:1.15rem"></h2>
+<p class="sub" id="dSub" style="margin-bottom:8px;font-size:.82rem"></p>
+<div class="okbar hidden" id="okBar"></div>
+<div class="fld"><label id="tnLbl" for="tName"></label><input id="tName" maxlength="48" placeholder="Shaktimaan"></div>
+<div class="fld"><label id="tcLbl" for="tCat"></label><select id="tCat"></select></div>
+<button class="btn y" id="tSave" type="button" style="width:100%"></button>
+</div>
+<div class="row2"><button class="btn g" id="dPlay" type="button"></button><button class="btn b" id="dHome" type="button"></button></div>
+</div>
+</section>
+</main>
+
+<!-- Subtle bottom utility strip (all removed top controls remain accessible & working) -->
+<footer class="foot">
+<button class="fbtn hidden" id="homeBtn" type="button">🏠 <span id="fHome">Home</span></button>
+<a class="fbtn" id="giftBtn" href="https://budgetezy.org/4/618fda560f045eec2c38b1ed785b23c6" target="_blank" rel="noopener noreferrer" style="text-decoration:none">🎁 <span id="fGift">Gift · Ad</span></a>
+<button class="fbtn" id="statsBtn" type="button">🏆 <span id="fStats">0 · 0</span></button>
+<button class="fbtn" id="setBtn" type="button"><span id="fAud">🔊</span> <span id="fSet">Audio</span></button>
+</footer>
+
+<!-- ADSTERRA: 728x90 banner (scaled to fit phones) -->
+<div class="adslot" id="adSlot"><div id="adBox" style="position:relative;overflow:hidden;width:728px;height:90px"><div id="adInner" style="position:absolute;left:0;top:0;width:728px;height:90px;transform-origin:0 0">
+<script>atOptions={'key':'09db8710e62db0bdac3ea1d9307d61c5','format':'iframe','height':90,'width':728,'params':{}};</script>
+<script data-cfasync="false" src="https://czernik.org/22/09db8710e62db0bdac3ea1d9307d61c5"></script>
+</div></div></div>
+<!-- ADSTERRA: native ad (shown on the victory screen) -->
+<div class="nativewrap" id="nativeWrap"><span class="adtag">Ad</span><div id="container-3eab1d94504fd13c8c1bb235cb1337ff"></div></div>
+
+<!-- Audio & Stats Modal -->
+<div class="modal" id="sModal">
+<div class="mcard">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+<h3 id="mTit" style="margin:0;color:#fff5cc;font-family:Georgia,serif">Settings & Audio</h3>
+<button class="mbtn" id="mClose" type="button">✕</button>
+</div>
+<div class="srow"><span id="stLbl">Stats</span><strong id="stVal" style="color:var(--gold)">Wins: 0 • Memory: 0</strong></div>
+<div class="srow"><span id="musLbl">Background Music</span><label class="sw"><input type="checkbox" id="musChk" checked><span class="sl"></span></label></div>
+<div class="srow"><span id="sfxLbl">Sound Effects</span><label class="sw"><input type="checkbox" id="sfxChk" checked><span class="sl"></span></label></div>
+<div style="padding-top:10px">
+<div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px"><span id="volLbl">Master Volume</span><strong id="volVal" style="color:var(--gold)">100%</strong></div>
+<input type="range" id="volRng" min="0" max="100" value="100" style="width:100%;accent-color:#ffd45c">
+</div>
+</div>
+</div>
+
+<script>
+(()=>{
+"use strict";
+const CATS=[
+["CARTOON","Cartoon","कार्टून","🎨"],["SUPERHERO","Superhero","सुपरहीरो","⚡"],
+["MOVIE","Movie","फ़िल्म","🎬"],["VIDEO_GAME","Video Game","वीडियो गेम","🎮"],
+["FICTIONAL","Fictional","काल्पनिक","✨"],["PUBLIC_FIGURE","Public Figure","प्रसिद्ध हस्ती","🌟"],
+["INTERNET","Internet Star","इंटरनेट स्टार","📱"]
+];
+const B="0123456789abcdefghijklmnopqrstuvwxyzABC";
+const TR=[
+["REAL","Is your character a real person?","Real vs fictional","क्या आपका कैरेक्टर असल ज़िंदगी का इंसान है?","असली/काल्पनिक"],
+["MALE","Is your character male?","Gender","क्या आपका कैरेक्टर पुरुष (लड़का) है?","पहचान"],
+["FEMALE","Is your character female?","Gender","क्या आपका कैरेक्टर महिला (लड़की) है?","पहचान"],
+["HUMAN","Is your character human?","Species","क्या आपका कैरेक्टर एक इंसान है?","प्रजाति"],
+["ANIMAL","Is your character an animal or creature?","Species","क्या आपका कैरेक्टर जानवर या जीव है?","प्रजाति"],
+["ANIMATED","Is your character animated or drawn?","Style","क्या आपका कैरेक्टर एनिमेटेड (कार्टून/3D) है?","शैली"],
+["CARTOON_TV","Is your character mainly from a cartoon TV show?","Medium","क्या यह कार्टून या टीवी शो से है?","माध्यम"],
+["ANIME","Is your character from an anime or manga?","Medium","क्या यह एनीमे या मंगा से है?","माध्यम"],
+["MOVIE","Is your character famous from movies?","Medium","क्या यह फ़िल्मों के लिए प्रसिद्ध है?","माध्यम"],
+["VIDEO_GAME","Is your character originally from a video game?","Medium","क्या यह वीडियो गेम से है?","माध्यम"],
+["SUPERHERO","Is your character a superhero?","Role","क्या यह एक सुपरहीरो है?","भूमिका"],
+["BOOK_ORIGIN","Did your character start in books, myths, or folklore?","Origin","क्या यह किताब, कहानी या लोककथा से है?","मूल"],
+["YOUTUBE_INTERNET","Is your character famous from YouTube or social media?","Platform","क्या यह YouTube या सोशल मीडिया से प्रसिद्ध है?","प्लेटफ़ॉर्म"],
+["MAGIC_POWERS","Does your character have superpowers or magic?","Powers","क्या इसके पास जादुई शक्तियाँ या सुपरपावर हैं?","शक्तियाँ"],
+["FLIES","Can your character fly?","Powers","क्या आपका कैरेक्टर उड़ सकता है?","शक्तियाँ"],
+["WEARS_MASK","Does your character wear a mask or helmet?","Look","क्या यह मास्क या हेलमेट पहनता है?","पहनावा"],
+["FIGHTS_VILLAIN","Is your character a hero who fights villains?","Story","क्या यह हीरो बनकर विलेन से लड़ता है?","कहानी"],
+["VILLAIN","Is your character mainly a villain?","Alignment","क्या यह मुख्य रूप से विलेन है?","स्वभाव"],
+["COMEDY_FUNNY","Is your character mostly funny or goofy?","Tone","क्या यह कॉमेडी या मज़ेदार अंदाज़ के लिए प्रसिद्ध है?","अंदाज़"],
+["KID_TEEN","Is your character a child or teenager?","Age","क्या यह बच्चा या किशोर है?","उम्र"],
+["ROYALTY_LEADER","Is your character royalty or a major leader?","Status","क्या यह राजा, रानी या बड़ा नेता है?","पद"],
+["TECH_ARMOR","Does your character use armor, robots, or gadgets?","Gear","क्या यह कवच, रोबोट या गैजेट्स इस्तेमाल करता है?","गैजेट"],
+["YELLOW_GOLD","Is yellow, orange, or gold linked to them?","Color","क्या पीला, नारंगी या सुनहरा रंग इससे जुड़ा है?","रंग"],
+["RED_COLOR","Is red strongly linked to your character?","Color","क्या लाल रंग इससे जुड़ा है?","रंग"],
+["BLUE_COLOR","Is blue strongly linked to your character?","Color","क्या नीला रंग इससे जुड़ा है?","रंग"],
+["GREEN_COLOR","Is green strongly linked to your character?","Color","क्या हरा रंग इससे जुड़ा है?","रंग"],
+["MUSICIAN","Is your character a singer or musician?","Talent","क्या यह गायक या संगीतकार है?","प्रतिभा"],
+["ATHLETE","Is your character a professional athlete?","Talent","क्या यह एक खिलाड़ी (एथलीट) है?","प्रतिभा"],
+["SCIENTIST_GENIUS","Is your character a genius, scientist, or detective?","Talent","क्या यह वैज्ञानिक, आविष्कारक या जासूस है?","प्रतिभा"],
+["CHRISTMAS_WINTER","Is your character linked to Christmas or winter?","Holiday","क्या यह क्रिसमस, बर्फ़ या सर्दी से जुड़ा है?","क्रिसमस"],
+["AMERICAN_ORIGIN","Is your character primarily from the USA?","Origin","क्या यह अमेरिका से जुड़ा है?","देश"],
+["JAPANESE_ORIGIN","Is your character primarily from Japan?","Origin","क्या यह जापान से जुड़ा है?","देश"],
+["INDIAN_ORIGIN","Is your character from or linked to India?","Origin","क्या यह भारत से जुड़ा है?","देश"],
+["WORLDWIDE_ICON","Is your character famous worldwide?","Fame","क्या यह पूरी दुनिया में प्रसिद्ध है?","प्रसिद्धि"],
+["SIDEKICK_FRIEND","Is your character famously a loyal sidekick?","Role","क्या यह एक प्यारा दोस्त या साथी (साइडकिक) है?","भूमिका"],
+["HISTORICAL_DEAD","Is your character a historical figure from the past?","Era","क्या यह इतिहास के गुज़रे ज़माने से है?","इतिहास"],
+["ACTOR_ENTERTAINER","Is your character a live-action actor or host?","Career","क्या यह अभिनेता या फ़िल्म स्टार है?","करियर"],
+["ROBOT_NONBIO","Is your character a robot, toy, or snowman?","Nature","क्या यह रोबोट, खिलौना या स्नोमैन जैसी चीज़ है?","प्रकृति"],
+["SWORD_WEAPON","Does it use a sword, wand, hammer, or key weapon?","Gear","क्या यह तलवार, छड़ी, हथौड़ा या ख़ास हथियार रखता है?","हथियार"]
+];
+const TMAP=Object.fromEntries(TR.map(t=>[t[0],t]));
+const TIDS=TR.map(t=>t[0]);
+
+const HI_N={santa_claus:"सांता क्लॉज़ (Santa Claus)",the_grinch:"द ग्रिंच (The Grinch)",olaf:"ओलाफ़ (Olaf)",elsa:"एल्सा (Elsa)",rudolph_the_reindeer:"रुडोल्फ़ द रेनडियर",spider_man:"स्पाइडर-मैन (Spider-Man)",iron_man:"आयरन मैन (Iron Man)",batman:"बैटमैन (Batman)",superman:"सुपरमैन (Superman)",thor:"थॉर (Thor)",hulk:"हल्क (Hulk)",captain_america:"कैप्टन अमेरिका",wonder_woman:"वंडर वुमन",doraemon:"डोरेमोन (Doraemon)",nobita_nobi:"नोबिता नोबी",shin_chan:"शिनचैन (Shin-chan)",chhota_bheem:"छोटा भीम (Chhota Bheem)",motu:"मोटू (Motu)",patlu:"पतलू (Patlu)",oggy:"ऑगी (Oggy)",naruto_uzumaki:"नारुतो उज़ुमाकी",goku:"गोकू (Goku)",pikachu:"पिकाचू (Pikachu)",mickey_mouse:"मिकी माउस",spongebob_squarepants:"स्पॉन्जबॉब",harry_potter:"हैरी पॉटर",mario:"मारियो (Mario)",sonic_the_hedgehog:"सोनिक द हेजहोग",virat_kohli:"विराट कोहली",ms_dhoni:"एमएस धोनी",sachin_tendulkar:"सचिन तेंदुलकर",shah_rukh_khan:"शाहरुख़ ख़ान",salman_khan:"सलमान ख़ान",arijit_singh:"अरिजीत सिंह",mahatma_gandhi:"महात्मा गांधी",apj_abdul_kalam:"ए.पी.जे. अब्दुल कलाम",narendra_modi:"नरेंद्र मोदी",lord_hanuman:"हनुमान जी",cristiano_ronaldo:"क्रिस्टियानो रोनाल्डो",lionel_messi:"लियोनेल मेसी",taylor_swift:"टेलर स्विफ्ट",albert_einstein:"अल्बर्ट आइंस्टीन",elon_musk:"एलन मस्क",mrbeast:"मिस्टरबीस्ट (MrBeast)",carryminati:"कैरीमिनाटी (CarryMinati)",total_gaming_ajju_bhai:"टोटल गेमिंग (अज्जू भाई)"};
+const HI_T={santa_claus:"बर्फीले स्लेज पर दुनिया भर में क्रिसमस के तोहफ़े बाँटने वाले प्यारे सांता!",olaf:"बर्फ़ का प्यारा स्नोमैन जिसे गर्म गले मिलना पसंद है।",elsa:"एरेनडेल की रानी जिसके पास बर्फ़ की जादुई शक्तियाँ हैं।",spider_man:"जाले फेंककर शहर की रक्षा करने वाला सुपरहीरो।",iron_man:"लाल-सुनहरे आर्मर सूट में उड़ने वाला जीनियस सुपरहीरो।",batman:"गॉथम सिटी की रक्षा करने वाला मास्क वाला जासूस हीरो।",doraemon:"भविष्य से आया नीला रोबोट बिल्ली जिसकी जेब में गैजेट्स हैं।",chhota_bheem:"लड्डू खाकर अपार ताकत पाने वाला ढोलकपुर का बहादुर हीरो!",motu:"समोसे खाकर जोश में आने वाला फुरफुरी नगर का प्यारा हीरो!",patlu:"समझदार दिमाग वाला मोटू का पक्का दोस्त!",virat_kohli:"दुनिया के सबसे प्रसिद्ध भारतीय क्रिकेटर और बल्लेबाज़।",ms_dhoni:"कैप्टन कूल नाम से मशहूर विश्व विजेता भारतीय कप्तान।",sachin_tendulkar:"क्रिकेट के भगवान कहे जाने वाले महान भारतीय बल्लेबाज़।",shah_rukh_khan:"बॉलीवुड के किंग ख़ान, दुनिया भर में पसंद किए जाने वाले सुपरस्टार।",arijit_singh:"दिल को छू लेने वाली आवाज़ वाले भारत के लोकप्रिय गायक।",mahatma_gandhi:"सत्य और अहिंसा के प्रतीक भारत के राष्ट्रपिता।",apj_abdul_kalam:"मिसाइल मैन और भारत के प्रिय पूर्व राष्ट्रपति व वैज्ञानिक।",narendra_modi:"भारत के प्रधानमंत्री और प्रसिद्ध राजनेता।",lord_hanuman:"अपार शक्ति और भक्ति के प्रतीक महाबली हनुमान जी।",pikachu:"बिजली की शक्ति वाला प्यारा पीला पोकेमॉन।",naruto_uzumaki:"होकागे बनने का सपना देखने वाला निंजा।",harry_potter:"हॉगवर्ट्स में पढ़ने वाला चश्मे और जादुई छड़ी वाला जादूगर।",mrbeast:"बड़े चैलेंज और दान करने वाले प्रसिद्ध YouTuber।",carryminati:"लोकप्रिय भारतीय कॉमेडी YouTuber और रोस्टर।",total_gaming_ajju_bhai:"Free Fire गेमिंग के लिए मशहूर भारत के टॉप YouTuber।"};
+
+const RAW=`Mickey Mouse|0|🐭|1456inmux|8
+SpongeBob SquarePants|0|🧽|156imuxB|8
+Patrick Star|0|⭐|1456iuyx
+Bugs Bunny|0|🐰|1456iux
+Tom (Tom & Jerry)|0|🐱|1456ioux
+Jerry (Tom & Jerry)|0|🐭|1456iux
+Scooby-Doo|0|🐕|1456iuyx|8
+Homer Simpson|0|🍩|1356imoux
+Bart Simpson|0|🛹|1356ijmnux
+Doraemon|0|🔔|14567dlovxBy
+Nobita Nobi|0|👓|13567jimvx
+Shin-chan|0|😝|13567jinmv
+Naruto Uzumaki|0|🍥|13567dgjmvx
+Goku|0|⚡|1567degmnvx|3
+Vegeta|0|👑|1567degkov|3h
+Monkey D. Luffy|0|🏴‍☠️|13567dgijnvx
+Saitama|0|🥊|13567adgimnv
+Tanjiro Kamado|0|⚔️|13567gjpCv
+Gojo Satoru|0|😎|13567dfgov
+Ash Ketchum|0|🧢|13567jnovx
+Ben 10|0|⌚|1356dgjlpu
+Finn the Human|0|🗡️|1356gijoCu
+Peppa Pig|0|🐷|2456jinx
+Bluey|0|🐶|2456jiox
+Phineas Flynn|0|🔺|1356jislu
+Perry the Platypus|0|🕵️|1456giopyu
+Stewie Griffin|0|🍼|1356jisnmu|h
+Rick Sanchez|0|🧪|1356islou
+Po (Kung Fu Panda)|0|🐼|1458giux|6
+Shrek|0|👹|158ipux
+Donkey (Shrek)|0|🫏|1458iyux
+Winnie the Pooh|0|🍯|1456bimnx
+Donald Duck|0|🦆|1456ioux
+Minion (Bob / Kevin)|0|💛|158imoyux
+Chhota Bheem|0|💪|1356gjmwx
+Motu|0|🥟|1356inw
+Patlu|0|🤓|1356imsyw
+Oggy|0|🐱|1456iox
+Spider-Man|1|🕷️|138adfgjnoux|6s
+Iron Man|1|🤖|138aefglsnmux
+Batman|1|🦇|138afglsux|6
+Superman|1|🦸|1a8degnoux|3
+Wonder Woman|1|🛡️|2a8dgknomCux|3
+Captain America|1|⭐|13a8dfgnoCux
+Thor|1|🔨|1a8bdegknCx
+Hulk|1|💚|13a8dgspux
+Black Panther|1|🐾|13a8dfgklx
+Black Widow|1|🕷️|23a8gux
+Doctor Strange|1|🔮|13a8degsnou
+Deadpool|1|⚔️|13a8dfginCu
+Wolverine|1|🐺|13a8dgmoCx
+The Flash|1|⚡|13a8dfgnmsu
+Aquaman|1|🔱|13a8dgkmpCu
+Green Lantern|1|💚|13adefgpu|8
+Harley Quinn|1|🃏|238inoCu|ha
+Joker|1|🤡|138hipux
+Thanos|1|💎|18hdlmux
+Loki|1|🐍|18bdkpmCx|h
+Venom|1|🖤|18du|haf
+Captain Marvel|1|🌟|23a8degnomu
+Ant-Man|1|🐜|13a8fglinu
+Groot|1|🌳|1a8giyux|pB
+Scarlet Witch|1|🔴|23a8denu|h
+Homelander|1|🇺🇸|13hdenou|a
+Miles Morales|1|🕸️|13a85dfgjnu
+Supergirl|1|🦸‍♀️|2adegnou|8
+Santa Claus|2|🎅|13bdetnxi|80
+The Grinch|2|🎄|18btpiux|h45
+Olaf|2|☃️|158tiyBux
+Elsa|2|❄️|2358dktoqux
+Anna (Frozen)|2|💜|2358ktoux
+Rudolph the Reindeer|2|🦌|145tenbx|8
+Buddy the Elf|2|🧝|138tipmu
+Kevin McCallister|2|🏠|138tjinux
+Jack Skellington|2|💀|158tkBu
+Frosty the Snowman|2|⛄|15tdBux|6
+Harry Potter|2|⚡|138bdgjnCx
+Hermione Granger|2|📚|238bdgjsCx
+Lord Voldemort|2|🐍|138bhdpCx
+Albus Dumbledore|2|🧙|138bdsCx
+Darth Vader|2|⚫|138hfdlnCux
+Luke Skywalker|2|✨|138dgpoCux
+Yoda|2|🟢|18dpsCux
+Grogu (Baby Yoda)|2|🍵|1djpyux|8
+Jack Sparrow|2|🏴‍☠️|138iCux
+Simba|2|🦁|1458kmux
+Woody (Toy Story)|2|🤠|158Bmoux
+Buzz Lightyear|2|🚀|158Blfpux
+Lightning McQueen|2|🏎️|158Bnmux
+WALL-E|2|🤖|158Blmu
+Gandalf|2|🧙‍♂️|138bdgCx
+John Wick|2|🐕|138gux
+James Bond|2|🍸|138bglx
+Neo (The Matrix)|2|🕶️|138degu
+Barbie|2|💖|238Bux|5
+Wednesday Addams|2|🖤|238jiux
+Moana|2|🌊|2358konu
+Mulan|2|🐉|2358gCnu
+Mario|3|🍄|1395ginovx|8
+Luigi|3|👻|1395ipoyvx
+Princess Peach|3|👑|2395kvx
+Bowser|3|🔥|1495hkmpvx
+Pikachu|3|⚡|49576dmyvx|1
+Charizard|3|🔥|4957demnvx
+Sonic the Hedgehog|3|💨|1495gonvx|8
+Link (Zelda)|3|🗡️|1395gpCvx
+Princess Zelda|3|🔺|2395dkv
+Steve (Minecraft)|3|⛏️|1395oCx
+Creeper (Minecraft)|3|💥|95hpx|B
+Master Chief|3|🪖|139flgpu
+Kratos|3|🪓|139gdnCu
+Pac-Man|3|🟡|195mvx|B
+Kirby|3|🌸|495dev|1
+Lara Croft|3|🏺|2398gx
+Geralt of Rivia|3|⚔️|139bdgCx
+Arthur Morgan|3|🤠|139u
+CJ (GTA San Andreas)|3|🚲|139pux
+Scorpion (Mortal Kombat)|3|🔥|139fdmCu
+Sub-Zero|3|🧊|139fdtou
+Freddy Fazbear|3|🐻|94hBu
+Among Us Crewmate|3|🚀|95fnoux
+Sans (Undertale)|3|💀|195iodu
+Trevor Philips|3|💥|139ihu
+Ender Dragon|3|🐉|495hex
+Crash Bandicoot|3|🦊|1495imo
+Ryu (Street Fighter)|3|🥋|139gnv
+Sherlock Holmes|4|🔍|13bsx|8
+Dracula|4|🧛|1bhdenx|8
+Frankenstein's Monster|4|🔩|1bpBx|8
+Robin Hood|4|🏹|13bpCx
+Cinderella|4|👠|23b58kox
+Snow White|4|🍎|23b58komnx
+Peter Pan|4|🧚|13b58dejpCx
+Pinocchio|4|🤥|1b58jBnmx
+Alice (Wonderland)|4|🐇|23b58jox
+Hercules|4|💪|1bgdx|58
+Zeus|4|⚡|1bkdex
+Katniss Everdeen|4|🏹|23b8jgu
+Percy Jackson|4|🌊|13bdjgoCu
+Scrooge (Ebenezer)|4|💰|13btx|8h
+Lord Hanuman|4|🙏|1bdegnmwx|4
+Cristiano Ronaldo|5|⚽|013rnx
+Lionel Messi|5|🏆|013rox
+LeBron James|5|🏀|013rumx
+Michael Jordan|5|👟|013rnux
+Virat Kohli|5|🏏|013ronwx
+MS Dhoni|5|🧤|013romwx
+Sachin Tendulkar|5|🏏|013rowx
+Taylor Swift|5|🎤|023qux
+Michael Jackson|5|🕺|013qzux
+BTS (Jungkook)|5|💜|013qx
+Arijit Singh|5|🎶|013qwx
+Billie Eilish|5|💚|023qpux
+Beyoncé|5|👑|023qumx
+Albert Einstein|5|🧠|013szx
+Isaac Newton|5|🍎|013szx
+Nikola Tesla|5|⚡|013szx
+Elon Musk|5|🚀|013lsux
+Mahatma Gandhi|5|🕊️|013kzwx
+APJ Abdul Kalam|5|🚀|013kszwx
+Narendra Modi|5|🇮🇳|013kwx
+Abraham Lincoln|5|🎩|013kzux
+Queen Elizabeth II|5|👑|023kzx
+Dwayne 'The Rock' Johnson|5|💪|013Ar8ux
+Shah Rukh Khan|5|🌟|013A8wx
+Salman Khan|5|🎬|013A8wx
+Tom Cruise|5|✈️|013A8ux
+Jackie Chan|5|🥋|013A8ix
+MrBeast|6|💰|013cioux
+PewDiePie|6|👊|013c9ix
+IShowSpeed|6|⚡|013cijnux
+Markiplier|6|🎮|013c9inu
+Technoblade|6|🐷|013c9znu
+Dream|6|😊|013c9fpu
+Khaby Lame|6|🤷|013cix
+CarryMinati|6|🔥|013ciwx
+Total Gaming (Ajju Bhai)|6|🎮|013c9w
+Kai Cenat|6|🔥|013ciu
+Ninja|6|🥷|013c9omu
+Emma Chamberlain|6|☕|023ciu`;
+
+const STARTERS=RAW.split("\n").map(line=>{
+const [name,ci,emoji,y="",mb=""]=line.split("|"),traits={};
+for(const ch of y)traits[TIDS[B.indexOf(ch)]]=1;
+for(const ch of mb)traits[TIDS[B.indexOf(ch)]]=.5;
+const id=name.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
+return{id,name,cat:+ci,emoji,traits,learned:false};
+});
+
+const TXT={
+EN:{xTitle:"MERRY CHRISTMAS",xSub:"A Magical Holiday Mind Reader",hTap:"✨ TAP HERO ✨",xFoot:"Tap the Christmas Hero to enter",mSub:"Think of Anyone. Let Me Guess!",rdy:n=>`${n} CHARACTERS READY`,play:"PLAY",gSub:"Think of a character. I'll guess it!",qc:(c,m)=>`Q ${String(c).padStart(2,"0")} / ${String(m).padStart(2,"0")}`,cf:p=>`${p}% sure`,thk:"Analyzing...",ans:{YES:"YES",NO:"NO",PROBABLY:"PROBABLY",PROBABLY_NOT:"PROBABLY NOT",DONT_KNOW:"DON'T KNOW"},back:"⬅ Back",rst:"↻ Restart",rvH:"IS THIS YOUR CHARACTER?",rvQ:"Did I read your mind?",rvY:"YES! YOU GOT IT!",rvN:"NO! TRY AGAIN!",vT:"GUESS SUCCESSFUL!",vH:"I GUESSED IT!",vS:(q,w)=>`Guessed in ${q} Qs • Wins: ${w}`,st:(w,l)=>`Wins: ${w} • Memory: ${l}`,uT:"I'M NOT SURE YET!",uS:"I need a few more clues before guessing.",ask:"ASK MORE QUESTIONS",tch:"TEACH ME WHO IT IS",dT:"You Won! I Couldn't Guess It.",dS:"Teach me so I remember next time!",tn:"Character Name",tc:"Category",ts:"SAVE TO MEMORY",ok:n=>`Learned ${n}!`,again:"PLAY AGAIN",home:"Home",lrn:"LEARNED",au:"Settings & Audio",stLbl:"Stats",mus:"Background Music",sfx:"Sound Effects",vol:"Master Volume",set:"Audio",gift:"Gift · Ad",giftL:"🎁 Free Gift (Ad)",lg:"हिंदी",md:{IDLE:"😊 Ready",THINKING:"🤔 Thinking",CURIOUS:"🧐 Curious",SURPRISED:"😲 Surprised",HAPPY:"😄 Happy",CONFUSED:"😕 Confused",SERIOUS:"😐 Analyzing",EXCITED:"🤩 Excited!",WRONG_GUESS:"😅 Oops!",VICTORY:"🎉 Victory!"}},
+HI:{xTitle:"मेरी क्रिसमस",xSub:"जादुई क्रिसमस माइंड रीडर",hTap:"✨ हीरो पर क्लिक करें ✨",xFoot:"आगे बढ़ने के लिए क्रिसमस हीरो पर क्लिक करें",mSub:"किसी का भी नाम सोचो, मैं अंदाज़ा लगाऊँगा!",rdy:n=>`${n} कैरेक्टर तैयार हैं`,play:"खेलें",gSub:"कोई कैरेक्टर सोचो, मैं पहचानूँगा!",qc:(c,m)=>`सवाल ${String(c).padStart(2,"0")} / ${String(m).padStart(2,"0")}`,cf:p=>`${p}% पक्का`,thk:"समझ रहा हूँ...",ans:{YES:"हाँ",NO:"नहीं",PROBABLY:"शायद हाँ",PROBABLY_NOT:"शायद नहीं",DONT_KNOW:"पता नहीं"},back:"⬅ पीछे",rst:"↻ फिर से",rvH:"क्या यही आपका कैरेक्टर है?",rvQ:"क्या मैंने सही पहचाना?",rvY:"हाँ! बिल्कुल सही!",rvN:"नहीं! फिर कोशिश करो!",vT:"शानदार जीत!",vH:"मैंने सही अंदाज़ा लगा लिया!",vS:(q,w)=>`${q} सवालों में सही • जीत: ${w}`,st:(w,l)=>`जीत: ${w} • याद: ${l}`,uT:"अभी समझ नहीं आया!",uS:"पक्का जवाब देने के लिए कुछ और सवाल पूछूँ?",ask:"और सवाल पूछें",tch:"मुझे नाम बताएं",dT:"आप जीत गए! मैं पहचान नहीं सका।",dS:"नाम बता दें ताकि अगली बार याद रखूँ!",tn:"कैरेक्टर का नाम",tc:"श्रेणी",ts:"मेमोरी में सेव करें",ok:n=>`${n} याद हो गया!`,again:"फिर से खेलें",home:"होम",lrn:"सीखा हुआ",au:"सेटिंग्स और ऑडियो",stLbl:"स्कोर",mus:"बैकग्राउंड म्यूज़िक",sfx:"साउंड इफेक्ट्स",vol:"वॉल्यूम",set:"ऑडियो",gift:"गिफ्ट · विज्ञापन",giftL:"🎁 फ्री गिफ्ट (विज्ञापन)",lg:"EN",md:{IDLE:"😊 तैयार",THINKING:"🤔 सोच रहा हूँ",CURIOUS:"🧐 जिज्ञासु",SURPRISED:"😲 हैरान!",HAPPY:"😄 खुश",CONFUSED:"😕 उलझन में",SERIOUS:"😐 विश्लेषण",EXCITED:"🤩 उत्साहित!",WRONG_GUESS:"😅 ओह!",VICTORY:"🎉 जीत!"}}
+};
+
+const SK="xmas_mr_fixed_v3";
+let store={lang:"EN",sfx:true,mus:true,vol:1,wins:0,losses:0,learned:[]};
+try{const s=JSON.parse(localStorage.getItem(SK)||"null");if(s)store={...store,...s,vol:typeof s.vol==="number"?s.vol:1,learned:Array.isArray(s.learned)?s.learned:[]}}catch{}
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(store))}catch{}};
+
+// Full-volume (100% default) Web Audio API synthesizer
+const aud={
+ctx:null,gain:null,tmr:null,idx:0,trk:"W",on:false,
+tracks:{
+W:[[523.25,.62,.42],[659.25,.62,.4],[783.99,.78,.44],[1046.5,.9,.4],[987.77,.62,.38],[783.99,.8,.42],[659.25,.62,.4],[587.33,.68,.38],[783.99,.85,.42],[0,.3,0]],
+G:[[659.25,.28,.44],[659.25,.28,.44],[659.25,.56,.48],[659.25,.28,.44],[659.25,.28,.44],[659.25,.56,.48],[659.25,.28,.46],[783.99,.28,.48],[523.25,.42,.46],[587.33,.2,.42],[659.25,.82,.5],[698.46,.28,.44],[698.46,.28,.44],[698.46,.42,.46],[659.25,.28,.44],[659.25,.28,.44],[783.99,.28,.48],[698.46,.28,.44],[587.33,.28,.42],[523.25,.8,.48],[0,.26,0]],
+V:[[523.25,.24,.5],[659.25,.24,.52],[783.99,.24,.54],[1046.5,.5,.58],[880,.24,.5],[987.77,.24,.52],[1046.5,.58,.58],[783.99,.24,.5],[880,.24,.52],[1046.5,.44,.54],[659.25,.26,.48],[783.99,.58,.56],[0,.28,0]]
+},
+ensure(){
+if(!this.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;this.ctx=new A();this.gain=this.ctx.createGain();const c=this.ctx.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=4;this.gain.connect(c);c.connect(this.ctx.destination)}
+if(this.ctx.state==="suspended")this.ctx.resume().catch(()=>{});
+this.gain.gain.setTargetAtTime(store.vol,this.ctx.currentTime,.02);return this.ctx
+},
+unlock(t){this.on=true;if(t)this.trk=t;this.ensure();this.sync()},
+sw(t){if(this.trk===t&&this.tmr)return;this.trk=t;this.idx=0;clearTimeout(this.tmr);this.tmr=null;this.sync()},
+sync(){if(!this.on||!store.mus||store.vol<=.005){clearTimeout(this.tmr);this.tmr=null;return}this.ensure();if(!this.tmr)this.step()},
+step(){if(!this.on||!store.mus||store.vol<=.005){this.tmr=null;return}const s=this.tracks[this.trk]||this.tracks.W,[f,d,a]=s[this.idx++%s.length];if(f>0)this.bell(f,d,a*.62);this.tmr=setTimeout(()=>this.step(),d*1000)},
+bell(f,d,a,b){const x=this.ensure();if(!x||store.vol<=.005)return;const n=x.currentTime,o1=x.createOscillator(),o2=x.createOscillator(),g=x.createGain(),g2=x.createGain();o1.type="sine";o2.type="triangle";o1.frequency.setValueAtTime(f,n);o2.frequency.setValueAtTime(f*2,n);if(b){o1.frequency.linearRampToValueAtTime(b,n+d);o2.frequency.linearRampToValueAtTime(b*2,n+d)}g2.gain.setValueAtTime(.24,n);g2.gain.exponentialRampToValueAtTime(.001,n+Math.max(.08,d*.6));g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(Math.min(.9,a),n+.01);g.gain.exponentialRampToValueAtTime(.0008,n+d);o1.connect(g);o2.connect(g2);g2.connect(g);g.connect(this.gain);o1.start(n);o2.start(n);o1.stop(n+d+.03);o2.stop(n+d+.03)},
+seq(s){if(!store.sfx||store.vol<=.005)return;let t=0;for(const [f,d,a,b] of s){setTimeout(()=>this.bell(f,d,a,b),t);t+=d*1000}}
+};
+
+// Deterministic zero-contradiction guessing engine
+class Engine{
+constructor(){this.set(STARTERS,store.learned)}
+set(st,lr){const m=new Map();[...st,...lr].forEach(c=>{if(!m.has(c.id))m.set(c.id,c)});this.all=[...m.values()];this.reset()}
+reset(){this.hist=[];this.asked=new Set();this.rej=new Set();this.att=0;this.maxQ=25;this.recalc();this.cur=this.nextT()}
+recalc(){this.w=this.all.map(c=>{if(this.rej.has(c.id))return -1e9;let s=(c.learned?.08:0)+(c.traits.WORLDWIDE_ICON===1?.04:0);for(const r of this.hist){const v=c.traits[r.t]||0;if(r.a==="YES")s+=v>=.85?2.2:v>=.4?.35:-4.2;else if(r.a==="NO")s+=v<=.15?2.2:v<=.6?.35:-4.2;else if(r.a==="PROBABLY")s+=v>=.85?1.05:v>=.4?.3:-1.45;else if(r.a==="PROBABLY_NOT")s+=v<=.15?1.05:v<=.6?.3:-1.45}return s});this.ct=this.all.map(c=>{if(this.rej.has(c.id))return 999;let h=0;for(const r of this.hist){const v=c.traits[r.t]||0;if((r.a==="YES"&&v<.4)||(r.a==="NO"&&v>.6))h++}return h})}
+probs(){let mx=-1e9;this.all.forEach((c,i)=>{if(!this.rej.has(c.id)&&this.w[i]>mx)mx=this.w[i]});let sm=0;const p=this.all.map((c,i)=>{if(this.rej.has(c.id))return 0;const e=Math.exp(this.w[i]-mx);sm+=e;return e});return sm>0?p.map(v=>v/sm):p}
+best(){const p=this.probs();let bi=-1,bp=-1;p.forEach((v,i)=>{if(!this.rej.has(this.all[i].id)&&v>bp){bp=v;bi=i}});return{i:bi,p:bi>=0?p[bi]:0,ps:p}}
+compat(){return this.ct.filter((v,i)=>!this.rej.has(this.all[i].id)&&v===0).length}
+canGuess(){const d=this.hist.filter(r=>r.a!=="DONT_KNOW").length;if(d<5)return false;const {i,ps}=this.best();if(i<0||this.ct[i]>0)return false;const s=ps.filter((_,k)=>!this.rej.has(this.all[k].id)).sort((a,b)=>b-a);const p1=s[0]||0,p2=s[1]||0;return(this.compat()===1&&d>=6&&p1>=.78)||(d>=7&&p1>=.75)||(d>=10&&p1>=.62&&p1>=p2*3)||(this.hist.length>=14&&p1>=.56&&p1>=p2*2.5)}
+red(t){const m={};this.hist.forEach(r=>m[r.t]=r.a);const rY=m.REAL==="YES",rN=m.REAL==="NO",mY=m.MALE==="YES",fY=m.FEMALE==="YES",aY=m.ANIMAL==="YES",hY=m.HUMAN==="YES",rbY=m.ROBOT_NONBIO==="YES",anY=m.ANIME==="YES",amY=m.AMERICAN_ORIGIN==="YES",jpY=m.JAPANESE_ORIGIN==="YES",inY=m.INDIAN_ORIGIN==="YES";return(t==="FEMALE"&&mY)||(t==="MALE"&&fY)||(t==="ANIMAL"&&(rY||hY||rbY))||(t==="HUMAN"&&(aY||rbY))||(t==="ROBOT_NONBIO"&&(rY||hY||aY))||(t==="HISTORICAL_DEAD"&&rN)||(["ATHLETE","YOUTUBE_INTERNET","ACTOR_ENTERTAINER"].includes(t)&&rN)||(["ANIME","SUPERHERO","MAGIC_POWERS","FLIES","BOOK_ORIGIN"].includes(t)&&rY)||(t==="CARTOON_TV"&&(rY||anY))||(t==="AMERICAN_ORIGIN"&&(jpY||inY||anY))||(t==="JAPANESE_ORIGIN"&&(amY||inY))||(t==="INDIAN_ORIGIN"&&(amY||jpY||anY))}
+nextT(){const av=TIDS.filter(t=>!this.asked.has(t)&&!this.red(t));if(!av.length)return null;if(!this.hist.length&&av.includes("REAL"))return"REAL";const p=this.probs();let bt=null,bg=-1;for(const t of av){let py=0,pn=0,pm=0;this.all.forEach((c,i)=>{if(this.rej.has(c.id)||p[i]<5e-4)return;const v=c.traits[t]||0;if(v>=.85)py+=p[i];else if(v<=.15)pn+=p[i];else pm+=p[i]});const tot=py+pn;if(tot>1e-6){const a=Math.max(1e-9,Math.min(1,py/tot)),b=Math.max(1e-9,Math.min(1,pn/tot));const g=(-(a*Math.log(a)+b*Math.log(b))/Math.LN2)*tot*(1-pm*.7);if(g>bg){bg=g;bt=t}}}return(bg<.02&&this.hist.length>=10)?null:bt}
+submit(a){if(!this.cur)return this.snap({unc:true});this.hist.push({t:this.cur,a});this.asked.add(this.cur);this.recalc();if(this.canGuess()){this.cur=null;return this.snap({rev:true})}this.cur=this.nextT();if(!this.cur||this.hist.length>=this.maxQ){const {i}=this.best();if(i>=0&&this.ct[i]===0&&this.compat()===1&&this.hist.length>=5){this.cur=null;return this.snap({rev:true})}return this.snap({unc:true,ex:!this.cur})}return this.snap()}
+more(x=8){this.maxQ=Math.min(TR.length,this.hist.length+x);this.cur=this.nextT();return this.cur?this.snap():this.snap({ex:true})}
+undo(){if(!this.hist.length)return this.snap();const r=this.hist.pop();this.asked.delete(r.t);this.recalc();this.cur=r.t;return this.snap()}
+reject(id){this.rej.add(id);this.att++;this.recalc();if(this.att>=4||this.all.every(c=>this.rej.has(c.id))){this.cur=null;return this.snap({ex:true})}this.cur=this.nextT();if(this.cur){if(this.hist.length>=this.maxQ)this.maxQ=Math.min(TR.length,this.hist.length+4);return this.snap()}const {i,p}=this.best();return(i>=0&&this.ct[i]===0&&p>=.45)?this.snap({rev:true}):this.snap({ex:true})}
+snap({rev=false,unc=false,ex=false}={}){const {i,p}=this.best();return{q:this.hist.length+1,m:Math.max(this.maxQ,this.hist.length+1),n:this.hist.length,t:this.cur,c:this.hist.length?Math.min(99,Math.floor(p*100)):0,cand:i>=0?this.all[i]:null,back:this.hist.length>0,canMore:TIDS.some(t=>!this.asked.has(t)&&!this.red(t)),rev:rev&&i>=0,unc,ex}}
+traits(){const o={};this.hist.forEach(r=>{if(r.a==="YES")o[r.t]=1;else if(r.a==="PROBABLY")o[r.t]=.75;else if(r.a==="NO")o[r.t]=0;else if(r.a==="PROBABLY_NOT")o[r.t]=.25});return o}
+}
+
+// Snowfall, confetti & animated 10-mood snowman
+const snowC=document.getElementById("snowC"),sCtx=snowC.getContext("2d"),confC=document.getElementById("confC"),cCtx=confC.getContext("2d");
+const rsz=()=>{snowC.width=confC.width=innerWidth;snowC.height=confC.height=innerHeight};rsz();addEventListener("resize",rsz);
+const flakes=Array.from({length:68},()=>{const d=Math.random();return{x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+d*2.6,vy:.4+d*1.2,vx:(Math.random()-.5)*.45,a:.28+d*.45}});
+let conf=[],mood="IDLE";
+const boom=()=>{const cs=["#ffd45c","#e84252","#2bc97a","#48b0f0","#fff"];conf=Array.from({length:85},()=>({x:innerWidth/2+(Math.random()-.5)*140,y:innerHeight*.35,vx:(Math.random()-.5)*10,vy:-Math.random()*11-3,s:5+Math.random()*6,c:cs[Math.floor(Math.random()*5)],l:1}))};
+const gld=document.getElementById("garland");for(let i=0;i<16;i++){const d=document.createElement("div");d.className="bulb b"+i%4;gld.appendChild(d)}
+
+function drawSM(cv,m,tm){
+if(!cv||cv.offsetParent===null)return;
+const x=cv.getContext("2d"),w=cv.width,h=cv.height,sc=w/260;x.clearRect(0,0,w,h);
+let by=Math.sin(tm*2.6)*2.6,tl=0,aL=-.35,aR=.35,ex=0,ey=0;
+if(m==="THINKING"){ey=-3.5;ex=3;aR=-.95;tl=-.05}else if(m==="CURIOUS"){tl=.09;ex=3;aL=-.55}
+else if(m==="SURPRISED"){by-=Math.abs(Math.sin(tm*6))*6;aL=-.85;aR=.85}
+else if(m==="HAPPY"){by-=Math.abs(Math.sin(tm*5.2))*8;aL=-.7+Math.sin(tm*6)*.22;aR=.7-Math.sin(tm*6)*.22}
+else if(m==="CONFUSED"){tl=-.11+Math.sin(tm*2.4)*.03;ex=-3;aR=-.7}
+else if(m==="SERIOUS"){ey=1;aL=-.15;aR=.15}
+else if(m==="EXCITED"){by-=Math.abs(Math.sin(tm*7.5))*11;aL=-.92+Math.sin(tm*9)*.2;aR=.92-Math.sin(tm*9)*.2}
+else if(m==="WRONG_GUESS"){tl=Math.sin(tm*9)*.06;by+=2;aL=.15;aR=-.15}
+else if(m==="VICTORY"){by-=Math.abs(Math.sin(tm*8.5))*14;aL=-1.1+Math.sin(tm*10)*.26;aR=1.1-Math.sin(tm*10)*.26}
+x.save();x.translate(w/2,h-16*sc);x.scale(sc,sc);
+x.fillStyle="rgba(4,12,28,.45)";x.beginPath();x.ellipse(0,0,66,12,0,0,7);x.fill();
+x.translate(0,by);
+const arm=(s,a)=>{x.save();x.translate(s*42,-110);x.rotate(a);x.strokeStyle="#6e4326";x.lineWidth=6;x.lineCap="round";x.beginPath();x.moveTo(0,0);x.lineTo(s*48,-14);x.stroke();x.lineWidth=3.5;x.beginPath();x.moveTo(s*34,-10);x.lineTo(s*46,-28);x.moveTo(s*38,-11);x.lineTo(s*54,-4);x.stroke();x.restore()};
+arm(-1,aL);arm(1,aR);
+const ball=(px,py,r)=>{const g=x.createRadialGradient(px-r*.32,py-r*.34,r*.1,px,py,r);g.addColorStop(0,"#eef5ff");g.addColorStop(.68,"#cfe1f7");g.addColorStop(1,"#8daed1");x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
+ball(0,-52,56);ball(0,-116,44);
+x.fillStyle="#141d2e";[-122,-103,-70,-50].forEach(y=>{x.beginPath();x.arc(0,y,4.8,0,7);x.fill()});
+x.fillStyle="#c92434";x.fillRect(-38,-154,76,16);x.fillRect(12,-142,16,38);x.fillStyle="#e8b83a";x.fillRect(-26,-150,52,4);x.fillRect(12,-116,16,4);
+x.save();x.translate(0,-182);x.rotate(tl);ball(0,0,38);
+x.fillStyle="rgba(235,105,120,.45)";x.beginPath();x.ellipse(-18,7,7.5,4.6,0,0,7);x.ellipse(18,7,7.5,4.6,0,0,7);x.fill();
+const blink=Math.sin(tm*.9)>.97&&m!=="SURPRISED"&&m!=="EXCITED";
+x.fillStyle="#121a2b";x.strokeStyle="#121a2b";x.lineWidth=2.8;x.lineCap="round";
+const er=m==="SURPRISED"?6:4.4;
+[-13,13].forEach(p=>{if(blink){x.beginPath();x.moveTo(p-5,-8);x.lineTo(p+5,-8);x.stroke()}else{x.beginPath();x.arc(p+ex,-8+ey,er,0,7);x.fill();x.fillStyle="#eef5ff";x.beginPath();x.arc(p+ex-1.4,-10+ey,1.6,0,7);x.fill();x.fillStyle="#121a2b"}});
+if(m==="SERIOUS"){x.beginPath();x.moveTo(-20,-18);x.lineTo(-7,-15);x.moveTo(20,-18);x.lineTo(7,-15);x.stroke()}
+else if(m==="CURIOUS"||m==="CONFUSED"){x.beginPath();x.moveTo(-20,-17);x.lineTo(-7,-16);x.moveTo(7,-21);x.lineTo(20,-18);x.stroke()}
+else if(m==="SURPRISED"||m==="EXCITED"||m==="VICTORY"){x.beginPath();x.arc(-13,-17,6,Math.PI*1.1,Math.PI*1.9);x.stroke();x.beginPath();x.arc(13,-17,6,Math.PI*1.1,Math.PI*1.9);x.stroke()}
+else if(m==="WRONG_GUESS"){x.beginPath();x.moveTo(-19,-14);x.lineTo(-8,-19);x.moveTo(19,-14);x.lineTo(8,-19);x.stroke()}
+const ng=x.createLinearGradient(0,-3,26,3);ng.addColorStop(0,"#f5922e");ng.addColorStop(1,"#cc5500");
+x.fillStyle=ng;x.beginPath();x.moveTo(-2,-4);x.lineTo(26,2);x.lineTo(-2,6);x.closePath();x.fill();
+x.beginPath();if(m==="SURPRISED"){x.arc(0,16,6.5,0,7);x.fill()}else if(m==="WRONG_GUESS"){x.arc(0,24,10,Math.PI*1.15,Math.PI*1.85);x.stroke()}else if(m==="CONFUSED"||m==="SERIOUS"){x.moveTo(-11,17);x.quadraticCurveTo(0,13,11,18);x.stroke()}else if(m==="VICTORY"||m==="EXCITED"||m==="HAPPY"){x.arc(0,10,12.5,.15*Math.PI,.85*Math.PI);x.closePath();x.fill()}else{x.arc(0,10,11.5,.2*Math.PI,.8*Math.PI);x.stroke()}
+x.fillStyle="#161c2b";x.beginPath();x.ellipse(0,-31,43,8,0,0,7);x.fill();x.fillRect(-26,-74,52,43);
+x.fillStyle="#c92434";x.fillRect(-26,-42,52,9);
+x.fillStyle="#1b8749";x.beginPath();x.ellipse(-10,-41,8,3.6,-.4,0,7);x.ellipse(4,-41,8,3.6,.4,0,7);x.fill();
+x.fillStyle="#e84252";x.beginPath();x.arc(-3,-40,4,0,7);x.fill();
+x.restore();x.restore()}
+
+const sms=[["smHero","HAPPY"],["smMind","CURIOUS"],["smGame",null],["smReveal","EXCITED"],["smVic","VICTORY"],["smUnc","CONFUSED"],["smDef","WRONG_GUESS"]].map(([i,m])=>[document.getElementById(i),m]);
+function loop(ts){const tm=ts*.001;sCtx.clearRect(0,0,snowC.width,snowC.height);for(const f of flakes){f.y+=f.vy;f.x+=f.vx+Math.sin(tm+f.r)*.2;if(f.y>snowC.height+6){f.y=-6;f.x=Math.random()*snowC.width}if(f.x>snowC.width+6)f.x=-6;if(f.x<-6)f.x=snowC.width+6;sCtx.fillStyle=`rgba(225,240,255,${f.a})`;sCtx.beginPath();sCtx.arc(f.x,f.y,f.r,0,7);sCtx.fill()}if(conf.length){cCtx.clearRect(0,0,confC.width,confC.height);conf.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.25;p.l-=.008;cCtx.globalAlpha=Math.max(0,p.l);cCtx.fillStyle=p.c;cCtx.fillRect(p.x,p.y,p.s,p.s*.65)});cCtx.globalAlpha=1;conf=conf.filter(p=>p.l>0)}sms.forEach(([c,m])=>drawSM(c,m||mood,tm));requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+// UI Controller (Flow: XMAS HERO -> MIND READER -> PLAY -> GAME)
+const $=id=>document.getElementById(id),eng=new Engine();
+let phase="XMAS",snap=eng.snap(),guess=null,thk=false,okName=null;
+const hi=()=>store.lang==="HI",tx=()=>TXT[store.lang];
+const cn=c=>hi()?(HI_N[c.id]||c.name):c.name;
+const catL=i=>hi()?CATS[i][2]:CATS[i][1];
+const tagL=c=>hi()?(HI_T[c.id]||`${catL(c.cat)} श्रेणी का प्रसिद्ध कैरेक्टर।`):`${catL(c.cat)} character`;
+const qMood=(t,c,n)=>c>=62&&n>=5?"EXCITED":["REAL","HUMAN","BOOK_ORIGIN","WORLDWIDE_ICON","INDIAN_ORIGIN","YOUTUBE_INTERNET","VIDEO_GAME","ANIME"].includes(t)?"CURIOUS":["SUPERHERO","FLIES","MAGIC_POWERS","CHRISTMAS_WINTER"].includes(t)?"EXCITED":["CARTOON_TV","COMEDY_FUNNY","ANIMAL","MUSICIAN","SIDEKICK_FRIEND"].includes(t)?"HAPPY":["SCIENTIST_GENIUS","HISTORICAL_DEAD","VILLAIN","WEARS_MASK","SWORD_WEAPON"].includes(t)?"SERIOUS":n>=7?"THINKING":"IDLE";
+
+function show(p){
+phase=p;
+const mp={XMAS:"sXmas",MIND:"sMind",PLAYING:"sGame",REVEAL:"sReveal",VICTORY:"sVictory",UNCERTAIN:"sUncertain",DEFEAT:"sDefeat"};
+Object.values(mp).forEach(i=>$(i).classList.remove("active"));
+$(mp[p]).classList.add("active");
+$("sceneBg").classList.toggle("zoom",p!=="XMAS");
+$("homeBtn").classList.toggle("hidden",p==="XMAS");document.body.classList.toggle("nat",p==="VICTORY");
+render();
+}
+
+function render(){
+const t=tx();
+$("langBtn").textContent=t.lg;
+$("xTitle").textContent=t.xTitle;$("xSub").textContent=t.xSub;$("heroTap").textContent=t.hTap;$("xFoot").textContent=t.xFoot;
+$("mSub").textContent=t.mSub;$("rBadge").textContent=t.rdy(eng.all.length);$("playBtn").textContent=t.play;
+$("gSub").textContent=t.gSub;$("qCnt").textContent=t.qc(snap.q,snap.m);
+$("pFill").style.width=`${Math.min(100,Math.max(4,snap.n/snap.m*100))}%`;
+const tr=snap.t?TMAP[snap.t]:null;
+$("qTxt").textContent=tr?(hi()?tr[3]:tr[1]):t.thk;$("qHint").textContent=tr?(hi()?tr[4]:tr[2]):"";
+$("thk").textContent=thk?t.thk:"";$("cPill").textContent=(snap.n>0&&snap.c>=20)?t.cf(snap.c):"";
+$("moodLbl").textContent=t.md[mood]||mood;
+$("aY").textContent=t.ans.YES;$("aN").textContent=t.ans.NO;$("aP").textContent=t.ans.PROBABLY;$("aPN").textContent=t.ans.PROBABLY_NOT;$("aDK").textContent=t.ans.DONT_KNOW;
+$("backBtn").textContent=t.back;$("rstBtn").textContent=t.rst;$("backBtn").disabled=!snap.back||thk;
+document.querySelectorAll("[data-a]").forEach(b=>b.disabled=thk);
+if(guess){
+$("rvHead").textContent=t.rvH;$("rvEmo").textContent=guess.emoji;$("rvName").textContent=cn(guess);
+$("rvCat").textContent=`${CATS[guess.cat][3]} ${catL(guess.cat)}`;$("rvLrn").textContent=t.lrn;$("rvLrn").classList.toggle("hidden",!guess.learned);
+$("rvConf").textContent=t.cf(snap.c);$("rvTag").textContent=tagL(guess);$("rvQ").textContent=t.rvQ;
+$("cfYes").textContent=t.rvY;$("cfNo").textContent=t.rvN;
+$("vTit").textContent=t.vT;$("vHead").textContent=t.vH;$("vEmo").textContent=guess.emoji;$("vName").textContent=cn(guess);
+$("vCat").textContent=`${CATS[guess.cat][3]} ${catL(guess.cat)}`;$("vTag").textContent=tagL(guess);$("vStats").textContent=t.vS(snap.n,store.wins)
+}
+$("vPlay").textContent=t.again;$("vHome").textContent=t.home;
+$("uTit").textContent=t.uT;$("uSub").textContent=t.uS;$("askMore").textContent=t.ask;$("askMore").classList.toggle("hidden",!snap.canMore);$("teachBtn").textContent=t.tch;$("uHome").textContent=t.home;
+$("dTit").textContent=t.dT;$("dSub").textContent=t.dS;$("tnLbl").textContent=t.tn;$("tcLbl").textContent=t.tc;$("tSave").textContent=t.ts;$("dPlay").textContent=t.again;$("dHome").textContent=t.home;
+$("okBar").classList.toggle("hidden",!okName);if(okName)$("okBar").textContent=t.ok(okName);
+const sel=$("tCat"),pv=sel.value||"0";sel.textContent="";CATS.forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.textContent=`${c[3]} ${hi()?c[2]:c[1]}`;sel.appendChild(o)});sel.value=pv;
+$("fHome").textContent=t.home;$("fGift").textContent=t.gift;$("vGift").textContent=t.giftL;$("fStats").textContent=`${store.wins} · ${store.learned.length}`;
+$("fAud").textContent=(store.vol<=.005||(!store.mus&&!store.sfx))?"🔇":"🔊";$("fSet").textContent=t.set;
+$("mTit").textContent=t.au;$("stLbl").textContent=t.stLbl;$("stVal").textContent=t.st(store.wins,store.learned.length);
+$("musLbl").textContent=t.mus;$("sfxLbl").textContent=t.sfx;$("volLbl").textContent=t.vol;
+$("musChk").checked=store.mus;$("sfxChk").checked=store.sfx;$("volRng").value=Math.round(store.vol*100);$("volVal").textContent=Math.round(store.vol*100)+"%"
+}
+
+const openMind=()=>{aud.unlock("W");aud.seq([[523.25,.08,.68],[659.25,.08,.72],[783.99,.14,.78]]);show("MIND")};
+const start=()=>{aud.unlock("G");aud.sw("G");aud.seq([[523.25,.09,.72],[659.25,.09,.74],[783.99,.11,.78],[1046.5,.3,.84]]);eng.reset();snap=eng.snap();guess=null;thk=false;okName=null;mood=qMood(snap.t,0,0);show("PLAYING");setTimeout(()=>aud.seq([[987.77,.05,.45],[1318.51,.09,.48]]),240)};
+const home=()=>{aud.unlock("W");aud.sw("W");aud.seq([[587.33,.07,.66],[440,.13,.64]]);eng.reset();snap=eng.snap();thk=false;mood="IDLE";show("XMAS")};
+
+$("heroBtn").onclick=openMind;
+$("playBtn").onclick=$("vPlay").onclick=$("dPlay").onclick=$("rstBtn").onclick=start;
+$("homeBtn").onclick=$("vHome").onclick=$("uHome").onclick=$("dHome").onclick=home;
+$("backBtn").onclick=()=>{if(!snap.back||thk)return;aud.seq([[587,.07,.6],[440,.1,.55]]);snap=eng.undo();mood=qMood(snap.t,snap.c,snap.n);render()};
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{
+if(thk||phase!=="PLAYING")return;const a=b.dataset.a;aud.unlock("G");
+aud.seq(a==="YES"?[[587.33,.07,.72],[880,.16,.78]]:a==="NO"?[[392,.08,.72],[293.66,.15,.68]]:a==="PROBABLY"?[[523.25,.07,.68],[659.25,.12,.72]]:a==="PROBABLY_NOT"?[[440,.07,.68],[349.23,.12,.66]]:[[440,.07,.65],[493.88,.07,.65],[466.16,.11,.62]]);
+thk=true;mood={YES:"HAPPY",NO:"SURPRISED",DONT_KNOW:"CONFUSED",PROBABLY:"CURIOUS",PROBABLY_NOT:"SERIOUS"}[a]||"THINKING";render();
+setTimeout(()=>{if(a==="NO")aud.seq([[523.25,.05,.62],[783.99,.06,.66],[1046.5,.14,.72]]);else aud.seq([[523.25,.07,.44],[622.25,.09,.44]]);mood="THINKING";render()},160);
+setTimeout(()=>{snap=eng.submit(a);thk=false;
+if(snap.rev&&snap.cand){guess=snap.cand;mood="EXCITED";aud.seq([[440,.1,.6],[523.25,.1,.65],[659.25,.1,.7],[783.99,.12,.76],[1046.5,.36,.85]]);show("REVEAL")}
+else if(snap.unc){mood="CONFUSED";aud.seq([[392,.14,.76],[349.23,.14,.76],[311.13,.16,.78],[261.63,.4,.82,205]]);show("UNCERTAIN")}
+else if(snap.ex){store.losses++;save();mood="WRONG_GUESS";aud.seq([[392,.14,.76],[349.23,.14,.76],[311.13,.16,.78],[261.63,.4,.82,205]]);show("DEFEAT")}
+else{mood=qMood(snap.t,snap.c,snap.n);aud.seq([[987.77,.05,.45],[1318.51,.09,.48]]);render()}},400)
+});
+$("cfYes").onclick=()=>{store.wins++;save();aud.sw("V");aud.seq([[523.25,.1,.78],[659.25,.1,.8],[783.99,.1,.82],[1046.5,.22,.88],[783.99,.1,.8],[1046.5,.5,.9]]);mood="VICTORY";boom();show("VICTORY")};
+$("cfNo").onclick=()=>{if(!guess)return;aud.seq([[392,.14,.76],[349.23,.14,.76],[311.13,.16,.78],[261.63,.4,.82,205]]);mood="WRONG_GUESS";setTimeout(()=>{snap=eng.reject(guess.id);if(snap.ex){store.losses++;save();show("DEFEAT")}else if(snap.rev&&snap.cand){guess=snap.cand;aud.seq([[440,.1,.6],[659,.1,.7],[1046.5,.3,.8]]);show("REVEAL")}else{mood="CONFUSED";show("PLAYING")}},300)};
+$("askMore").onclick=()=>{aud.seq([[523,.09,.7],[659,.09,.74],[1047,.2,.8]]);snap=eng.more(8);if(snap.ex||!snap.t){store.losses++;save();show("DEFEAT")}else{mood=qMood(snap.t,snap.c,snap.n);show("PLAYING")}};
+$("teachBtn").onclick=()=>{store.losses++;save();okName=null;show("DEFEAT")};
+$("tSave").onclick=()=>{const name=$("tName").value.trim().slice(0,48);if(!name)return;const cat=+$("tCat").value||0;store.learned.push({id:"lrn_"+Date.now(),name,cat,emoji:CATS[cat][3],traits:eng.traits(),learned:true});save();eng.set(STARTERS,store.learned);$("tName").value="";okName=name;mood="HAPPY";aud.seq([[523.25,.1,.74],[659.25,.1,.78],[1046.5,.32,.84]]);render()};
+$("langBtn").onclick=()=>{aud.unlock(phase==="VICTORY"?"V":phase==="XMAS"||phase==="MIND"?"W":"G");aud.seq([[587,.06,.6],[880,.1,.65]]);store.lang=hi()?"EN":"HI";save();render()};
+const openModal=()=>{aud.unlock(phase==="VICTORY"?"V":phase==="XMAS"||phase==="MIND"?"W":"G");$("sModal").classList.add("open")};
+$("setBtn").onclick=openModal;$("statsBtn").onclick=openModal;
+$("mClose").onclick=()=>$("sModal").classList.remove("open");
+$("sModal").onclick=e=>{if(e.target===$("sModal"))$("sModal").classList.remove("open")};
+$("musChk").onchange=e=>{store.mus=e.target.checked;save();aud.sync();render()};
+$("sfxChk").onchange=e=>{store.sfx=e.target.checked;save();if(store.sfx)aud.seq([[587,.06,.6],[880,.1,.65]]);render()};
+$("volRng").oninput=e=>{store.vol=+e.target.value/100;save();aud.sync();render()};
+addEventListener("keydown",e=>{if(e.key==="Escape")$("sModal").classList.remove("open")});
+render();
+
+// Tap fix: buttons run on finger-up, even if an ad script puts an invisible layer over the page
+(function(){
+let last=0,lastEl=null;
+const ok=b=>b&&!b.disabled&&(!$("sModal").classList.contains("open")||b.closest(".mcard"));
+document.addEventListener("pointerup",e=>{
+if(e.pointerType==="mouse")return;
+const t=e.target;let b=null;
+if(t&&t.closest&&t.closest(".app,.foot,.modal"))b=t.closest("button");
+else b=document.elementsFromPoint(e.clientX,e.clientY).find(el=>el.tagName==="BUTTON"&&ok(el))||null;
+if(!ok(b))return;
+lastEl=b;last=Date.now();b.click()
+},true);
+document.addEventListener("click",e=>{
+if(e.isTrusted&&lastEl&&Date.now()-last<800&&e.target.closest&&e.target.closest("button")===lastEl){e.stopImmediatePropagation();e.preventDefault()}
+},true);
+})();
+
+// Banner: scale 728x90 down to the phone width
+(function(){
+const box=$("adBox"),inner=$("adInner"),w=728,h=90;
+const fit=()=>{const k=Math.min(1,(innerWidth-8)/w);inner.style.transform="scale("+k+")";box.style.width=Math.round(w*k)+"px";box.style.height=Math.round(h*k)+"px";document.documentElement.style.setProperty("--adh",Math.round(h*k)+"px")};
+fit();addEventListener("resize",fit);document.body.classList.add("ads");
+})();
+})();
+</script>
+<script data-cfasync="false" src="https://capitalhospitals.org/1/78f82cb44035125faf8c02ddc087a1ec"></script>
+<script data-cfasync="false" src="https://czernik.org/14/504f4c4a118655ecd0f6e0e762d302f7"></script>
+<script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/3eab1d94504fd13c8c1bb235cb1337ff"></script>
+</body>
+</html>
